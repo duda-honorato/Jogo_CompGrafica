@@ -132,7 +132,7 @@ public class Jogo {
 		flash = 1;
 		personagem.x = portal.x;          // sai do outro lado do triângulo
 		personagem.z = portal.z - 6;
-		personagem.angulo = (float) Math.PI;
+		personagem.viraPara((float) Math.PI);
 		personagem.controlavel = true;
 		portal.ativo = true;
 	}

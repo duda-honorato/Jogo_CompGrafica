@@ -17,7 +17,8 @@ public class Personagem {
 	public AnimacaoMD2 animacao;
 
 	public float x = 0, y = 0, z = 0;
-	public float angulo = (float) Math.PI;   // começa olhando para -Z (para dentro da tela)
+	public float angulo = (float) Math.PI;   // direção do movimento/câmera (começa olhando para -Z)
+	public float anguloVisual = (float) Math.PI; // para onde o MODELO está virado (gira suave)
 	public boolean controlavel = true;
 	public boolean morto = false;
 
@@ -59,15 +60,35 @@ public class Personagem {
 		float vel = velocidadeAndar * (t.correr ? 2.0f : 1.0f);
 		float passo = 0;
 		if (t.frente) passo += vel * dt;
-		if (t.tras)   passo -= vel * 0.6f * dt;
+		if (t.tras)   passo -= vel * dt;
 
 		if (passo != 0) {
 			x += frenteX() * passo;
 			z += frenteZ() * passo;
 			andando = true;
 		}
+
+		// andando para trás: o modelo vira de frente para a câmera (angulo + 180°)
+		// e anda "para frente" na direção em que está indo, em vez de andar de costas.
+		// A câmera continua usando 'angulo', por isso ela não gira junto.
+		float alvo = (passo < 0) ? angulo + (float) Math.PI : angulo;
+		viraSuave(alvo, dt);
 		x = Math.max(-95, Math.min(95, x));   // não sai do chão
 		z = Math.max(-95, Math.min(95, z));
+	}
+
+	/** Gira o anguloVisual até 'alvo' pelo caminho mais curto (sem dar a volta inteira). */
+	void viraSuave(float alvo, float dt) {
+		float diferenca = alvo - anguloVisual;
+		while (diferenca > Math.PI)  diferenca -= 2 * Math.PI;   // deixa entre -180° e 180°
+		while (diferenca < -Math.PI) diferenca += 2 * Math.PI;
+		anguloVisual += diferenca * Math.min(1, dt * 10);         // 10 = velocidade do giro
+	}
+
+	/** Vira na hora (sem animação), ex.: quando sai do triângulo. */
+	public void viraPara(float a) {
+		angulo = a;
+		anguloVisual = a;
 	}
 
 	/** Anda sozinha até um ponto (quando entra no triângulo). */
@@ -77,6 +98,7 @@ public class Personagem {
 		float dist = (float) Math.sqrt(dx * dx + dz * dz);
 		if (dist < 0.05f) return;
 		angulo = (float) Math.atan2(dx, dz);
+		anguloVisual = angulo;
 		float passo = Math.min(dist, velocidadeAndar * dt);
 		x += dx / dist * passo;
 		z += dz / dist * passo;
@@ -96,7 +118,7 @@ public class Personagem {
 	 */
 	public Mat4 matrizModel() {
 		Mat4 m = Mat4.translacao(x, y, z);
-		m.mul(Mat4.rotacaoY(angulo));
+		m.mul(Mat4.rotacaoY(anguloVisual));   // o modelo usa o ângulo visual
 		return m;
 	}
 }
