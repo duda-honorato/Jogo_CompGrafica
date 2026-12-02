@@ -1,0 +1,37 @@
+#version 330 core
+
+in vec2 ndc;
+out vec4 out_Color;
+
+uniform sampler2D tex;
+
+// eixos da câmera no mundo (tirados da matriz view) e abertura da lente
+uniform vec3  direita;
+uniform vec3  cima;
+uniform vec3  frente;
+uniform float tanX;   // tan(fov/2) * aspect
+uniform float tanY;   // tan(fov/2)
+uniform vec3  corNevoa; // cor do horizonte (a mesma névoa do chão)
+
+const float PI = 3.14159265;
+
+void main(void){
+	// 1) para onde este pixel está "olhando" no mundo
+	vec3 dir = normalize(frente + ndc.x * tanX * direita + ndc.y * tanY * cima);
+
+	// 2) direção -> coordenada na imagem
+	//    u = ângulo em volta (0..1 dá a volta inteira). x2 porque a imagem é
+	//        repetida espelhada (GL_MIRRORED_REPEAT) e assim não aparece emenda.
+	//        +0.5 deixa o meio da imagem na frente de quem sai do triângulo.
+	//    v = altura: horizonte em 0.72 da imagem, olhando para cima vai até o topo.
+	float u = atan(dir.x, -dir.z) / (2.0 * PI);
+	float elevacao = clamp(asin(clamp(dir.y, -1.0, 1.0)) / (PI / 2.0) * 2.0, 0.0, 1.0);
+	float v = 0.72 * (1.0 - elevacao);
+
+	// textureLod (nível 0): evita uma linha na emenda do atan
+	vec3 c = textureLod(tex, vec2(u * 2.0 + 0.5, v), 0.0).rgb;
+
+	// 3) perto do horizonte o céu vira névoa (encaixa com o chão sumindo ao longe)
+	c = mix(corNevoa, c, smoothstep(0.0, 0.25, elevacao));
+	out_Color = vec4(c, 1.0);
+}

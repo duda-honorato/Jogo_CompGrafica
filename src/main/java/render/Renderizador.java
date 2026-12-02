@@ -14,6 +14,7 @@ import util.Mat4;
 
 /**
  * A ORDEM de desenho de cada frame:
+ *   0) céu          (só no mundo novo)     shader "ceu"
  *   1) cena opaca   (chão + ogro)          shader "cena"
  *   2) brilhos      (triângulo + orbes)    shaders "portal" e "brilho", blending aditivo
  *   3) HUD          (tela branca)          shader "hud"
@@ -25,23 +26,24 @@ public class Renderizador {
 	public Camera camera = new Camera();
 	Iluminacao iluminacao = new Iluminacao();
 	Hud hud;
+	Ceu ceu;
 
 	public Renderizador() {
 		shaderCena   = new Shader("./shaders/cenaVertex.txt",   "./shaders/cenaFragment.txt");
 		shaderBrilho = new Shader("./shaders/brilhoVertex.txt", "./shaders/brilhoFragment.txt");
 		shaderPortal = new Shader("./shaders/portalVertex.txt", "./shaders/portalFragment.txt");
 
-		chao = Malha.criaChao(200);
+		chao = Malha.criaChao(1000);
 		quad = Malha.criaQuad();
 		triangulo = Malha.criaTriangulo();
 		hud = new Hud(quad);
+		ceu = new Ceu(quad);
 	}
 
 	public void desenha(Jogo jogo, Janela janela, float dt) {
 		camera.atualiza(jogo, dt);
 
-		if (jogo.mundoNovo()) glClearColor(0.55f, 0.75f, 0.95f, 1);  // céu
-		else                  glClearColor(0, 0, 0, 1);              // tudo preto
+		glClearColor(0, 0, 0, 1);   // mundo escuro: tudo preto
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		glEnable(GL_DEPTH_TEST);
 		glDisable(GL_CULL_FACE);
@@ -50,6 +52,7 @@ public class Renderizador {
 		Mat4 projection = camera.projection(janela.largura, janela.altura);
 		Mat4 view = camera.view(jogo.personagem);
 
+		if (jogo.mundoNovo()) ceu.desenha(view, janela.largura / (float) janela.altura);
 		desenhaCena(jogo, view, projection);
 		desenhaBrilhos(jogo, view, projection);
 		hud.desenha(jogo);

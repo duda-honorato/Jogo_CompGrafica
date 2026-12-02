@@ -9,6 +9,8 @@ import util.Mat4;
  * Gera as matrizes VIEW (lookAt) e PROJECTION (perspectiva).
  */
 public class Camera {
+	public static final float FOV = 60;   // abertura vertical da lente (graus)
+
 	public float x, y, z;
 	boolean inicializada = false;
 	Jogo.Estado ultimoEstado = null;
@@ -39,6 +41,6 @@ public class Camera {
 	}
 
 	public Mat4 projection(int largura, int altura) {
-		return Mat4.perspectiva((float) Math.toRadians(60), largura / (float) altura, 0.1f, 300f);
+		return Mat4.perspectiva((float) Math.toRadians(FOV), largura / (float) altura, 0.1f, 300f);
 	}
 }

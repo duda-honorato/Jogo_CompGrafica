@@ -26,6 +26,7 @@ import render.Renderizador;
  *             Camera          câmera em 3ª pessoa (view + projection)
  *             Iluminacao      luzes de cada frame
  *             Hud             tela branca da transição
+ *             Ceu             imagem do céu no mundo novo
  *   shaders/  ShaderProgram   (da aula) + Shader (uniforms)
  *   util/     Mat4            matrizes feitas à mão
  *             TextureLoader   (da aula) imagem -> textura

@@ -1,0 +1,14 @@
+#version 330 core
+
+// Céu: um retângulo que cobre a tela inteira, desenhado ANTES de tudo.
+in vec3 position;
+in vec3 cor;
+in vec3 normal;
+in vec2 textuv;
+
+out vec2 ndc;   // posição na tela (-1..1)
+
+void main(void){
+	ndc = position.xy * 2.0;               // o quad vai de -0.5 a 0.5 -> -1 a 1
+	gl_Position = vec4(ndc, 0.9999, 1.0);  // lá no fundo
+}

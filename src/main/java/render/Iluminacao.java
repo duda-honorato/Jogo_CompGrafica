@@ -27,9 +27,9 @@ public class Iluminacao {
 
 		if (jogo.mundoNovo()) {
 			shader.setVec3("luzAmbiente", 0.42f, 0.42f, 0.46f);
-			shader.setVec3("solCor", 0.85f, 0.80f, 0.70f);
+			shader.setVec3("solCor", 0.72f, 0.70f, 0.64f);   // sol mais fraco: céu nublado
 			shader.setVec3("solDir", -0.4f, -1.0f, -0.3f);
-			shader.setVec3("corNevoa", 0.55f, 0.75f, 0.95f);
+			shader.setVec3("corNevoa", 0.40f, 0.39f, 0.37f);   // cor do horizonte da imagem do céu
 			shader.setFloat("densidadeNevoa", 0.012f);
 		} else {
 			shader.setVec3("luzAmbiente", 0, 0, 0);

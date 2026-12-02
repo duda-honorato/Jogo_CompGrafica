@@ -22,38 +22,38 @@ public class Jogo {
 	// =====================================================================
 
 	// ---------------- OGRO ----------------
-	public static final String ARQUIVO_MD2     = "./res/ogro/ogro.md2";
-	public static final String ARQUIVO_TEXTURA = "./res/ogro/ogro.jpg";
-	public static final float  ALTURA          = 1.9f;       // em metros (unidades do mundo)
-	public static final String ANIM_FINAL      = "wavealt";  // quando ganha a forma completa
-	public static final String[] ANIMACOES_TECLAS = {        // teclas 1..9
-			"stand",      // 1 - parado (também "revive")
-			"run",        // 2 - correr
-			"attack",     // 3 - atacar
-			"paina",      // 4 - dor
-			"jump",       // 5 - pular
-			"flip",       // 6 - cambalhota
-			"salute_alt", // 7 - continência
-			"wavealt",    // 8 - acenar
-			"deatha",     // 9 - morrer (fica caído até apertar 1)
-	};
+	// public static final String ARQUIVO_MD2     = "./res/ogro/ogro.md2";
+	// public static final String ARQUIVO_TEXTURA = "./res/ogro/ogro.jpg";
+	// public static final float  ALTURA          = 1.9f;       // em metros (unidades do mundo)
+	// public static final String ANIM_FINAL      = "wavealt";  // quando ganha a forma completa
+	// public static final String[] ANIMACOES_TECLAS = {        // teclas 1..9
+	// 	"stand",      // 1 - parado (também "revive")
+	// 	"run",        // 2 - correr
+	// 	"attack",     // 3 - atacar
+	// 	"paina",      // 4 - dor
+	// 	"jump",       // 5 - pular
+	// 	"flip",       // 6 - cambalhota
+	// 	"salute_alt", // 7 - continência
+	// 	"wavealt",    // 8 - acenar
+	// 	"deatha",     // 9 - morrer (fica caído até apertar 1)
+	// };
 
 	// ---------------- FADA ----------------
-	// public static final String ARQUIVO_MD2     = "./res/fada/faerie.md2";
-	// public static final String ARQUIVO_TEXTURA = "./res/fada/faerie2.png";
-	// public static final float  ALTURA          = 1.7f;
-	// public static final String ANIM_FINAL      = "wave";
-	// public static final String[] ANIMACOES_TECLAS = {
-	// 	"stand",   // 1 - parado (também "revive")
-	// 	"run",     // 2 - correr
-	// 	"attack",  // 3 - atacar
-	// 	"pain",    // 4 - dor
-	// 	"jump",    // 5 - pular
-	// 	"flip",    // 6 - cambalhota
-	// 	"salute",  // 7 - continência
-	// 	"wave",    // 8 - acenar
-	// 	"death",   // 9 - morrer (fica caída até apertar 1)
-	// };
+	public static final String ARQUIVO_MD2     = "./res/fada/faerie.md2";
+	public static final String ARQUIVO_TEXTURA = "./res/fada/faerie2.png";
+	public static final float  ALTURA          = 1.7f;
+	public static final String ANIM_FINAL      = "wave";
+	public static final String[] ANIMACOES_TECLAS = {
+			"stand",   // 1 - parado (também "revive")
+			"run",     // 2 - correr
+			"attack",  // 3 - atacar
+			"pain",    // 4 - dor
+			"jump",    // 5 - pular
+			"flip",    // 6 - cambalhota
+			"salute",  // 7 - continência
+			"wave",    // 8 - acenar
+			"death",   // 9 - morrer (fica caída até apertar 1)
+	};
 
 	public Estado estado = Estado.ESCURO;
 	public float tempoTotal = 0;    // segundos desde o início
