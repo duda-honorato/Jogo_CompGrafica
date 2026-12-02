@@ -1,0 +1,34 @@
+#version 330 core
+
+// Shader da cena: fada (MD2 animado) e chão.
+in vec3 position;   // att 0  posição no frame ATUAL
+in vec3 cor;        // att 1
+in vec3 normal;     // att 2  normal no frame ATUAL
+in vec2 textuv;     // att 3
+in vec3 position2;  // att 4  posição no PRÓXIMO frame
+in vec3 normal2;    // att 5  normal no PRÓXIMO frame
+
+uniform mat4 model;
+uniform mat4 view;
+uniform mat4 projection;
+
+// 0 = mostra só o frame atual, 1 = só o próximo, 0.5 = metade do caminho.
+// É a INTERPOLAÇÃO dos keyframes do MD2 feita na GPU.
+// (no chão interp = 0, então position2/normal2 são ignorados)
+uniform float interp;
+
+out vec3 posMundo;   // posição no espaço do MUNDO (para as luzes)
+out vec3 normMundo;
+out vec2 uv;
+
+void main(void){
+	vec3 p = mix(position, position2, interp);   // p = A + (B - A) * interp
+	vec3 n = mix(normal,   normal2,   interp);
+
+	vec4 pm = model * vec4(p, 1.0);              // modelo -> mundo
+	posMundo  = pm.xyz;
+	normMundo = mat3(model) * n;
+	uv = vec2(textuv.x, 1.0 - textuv.y);
+
+	gl_Position = projection * view * pm;        // mundo -> câmera -> tela
+}

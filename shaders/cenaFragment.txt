@@ -1,0 +1,105 @@
+#version 330 core
+
+#define MAX_LUZES 12
+
+in vec3 posMundo;
+in vec3 normMundo;
+in vec2 uv;
+
+out vec4 out_Color;
+
+// ---- material ----
+uniform sampler2D tex;
+uniform int   temTextura;
+uniform vec3  corBase;      // cor do material (ou do chão)
+uniform float uvEscala;     // repetição da textura (1 = normal)
+
+// ---- "forma completa" da personagem ----
+// revelacao = 0 -> sem textura/pintura (forma incompleta)
+// revelacao = 1 -> forma completa (texturizada)
+// No meio do caminho, uma linha de luz sobe dos pés até a cabeça.
+uniform float revelacao;
+uniform float alturaMin;    // y (no mundo) dos pés
+uniform float alturaMax;    // y (no mundo) da cabeça
+uniform int   ehChao;       // 1 = chão (desenho procedural, sem textura)
+
+// ---- luzes ----
+uniform int   numLuzes;
+uniform vec3  luzPos[MAX_LUZES];
+uniform vec3  luzCor[MAX_LUZES];
+uniform float luzRaio[MAX_LUZES];
+uniform vec3  luzAmbiente;
+uniform vec3  solDir;       // direção da luz do sol (mundo novo)
+uniform vec3  solCor;       // (0,0,0) no mundo escuro
+
+uniform vec3  camPos;
+uniform vec3  corNevoa;
+uniform float densidadeNevoa;
+
+// ruído simples (para o chão não ficar liso)
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float ruido(vec2 p){
+	vec2 i = floor(p), f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1,0)), f.x),
+	           mix(hash(i + vec2(0,1)), hash(i + vec2(1,1)), f.x), f.y);
+}
+
+void main(void){
+	vec3 N = normalize(normMundo);
+	if(!gl_FrontFacing) N = -N;                       // malha vista por trás
+	vec3 V = normalize(camPos - posMundo);            // direção para a câmera
+
+	// ---------- soma das luzes ----------
+	vec3 luz = luzAmbiente;
+	luz += solCor * max(dot(N, -normalize(solDir)), 0.0);
+
+	for(int i = 0; i < numLuzes; i++){
+		vec3 L = luzPos[i] - posMundo;
+		float d = length(L);
+		L /= d;
+		float atenuacao = clamp(1.0 - d / luzRaio[i], 0.0, 1.0);
+		atenuacao *= atenuacao;                        // cai suave até o raio
+		float difusa = 0.3 + 0.7 * max(dot(N, L), 0.0);
+		luz += luzCor[i] * atenuacao * difusa;
+	}
+
+	// ---------- cor da superfície ----------
+	vec3 corFinal;
+
+	if(ehChao == 1){
+		float r = ruido(posMundo.xz * 0.8) * 0.6 + ruido(posMundo.xz * 3.0) * 0.4;
+		vec3 base = corBase * (0.75 + 0.5 * r);
+		corFinal = base * luz;
+	} else {
+		// forma COMPLETA: textura do .mtl
+		vec4 texel = vec4(corBase, 1.0);
+		if(temTextura == 1){
+			texel = texture(tex, uv * uvEscala);
+			if(texel.a < 0.4) discard;                 // partes transparentes da textura
+		}
+		vec3 completa = texel.rgb * luz;
+
+		// forma INCOMPLETA: só "argila" cinza-azulada + contorno brilhante
+		float contorno = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+		vec3 incompleta = vec3(0.55, 0.6, 0.7) * luz + vec3(0.25, 0.45, 1.0) * contorno * 0.6;
+
+		// até onde (em altura) ela já foi revelada
+		float limiar = mix(alturaMin - 0.05, alturaMax + 0.05, revelacao);
+		// revelacao = 1 -> tudo completo, mesmo se a animação subir a cabeça acima da altura medida
+		corFinal = (revelacao >= 1.0 || posMundo.y < limiar) ? completa : incompleta;
+
+		// linha de luz no limite da revelação
+		if(revelacao > 0.0 && revelacao < 1.0){
+			float faixa = 1.0 - smoothstep(0.0, 0.04, abs(posMundo.y - limiar));
+			corFinal += vec3(0.6, 0.9, 1.0) * faixa * 2.0;
+		}
+	}
+
+	// ---------- névoa (some no escuro / no céu ao longe) ----------
+	float dist = length(camPos - posMundo);
+	float nevoa = 1.0 - exp(-dist * densidadeNevoa);
+	corFinal = mix(corFinal, corNevoa, clamp(nevoa, 0.0, 1.0));
+
+	out_Color = vec4(corFinal, 1.0);
+}

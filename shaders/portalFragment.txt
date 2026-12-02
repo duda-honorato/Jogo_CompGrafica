@@ -1,0 +1,31 @@
+#version 330 core
+
+in vec3 bary;
+in vec2 uv;
+out vec4 out_Color;
+
+uniform float tempo;
+uniform float intensidade;  // 0..1 (aparecendo)
+uniform float abertura;     // 0..1 (ela está entrando)
+
+void main(void){
+	// menor coordenada baricêntrica = distância até a borda mais próxima
+	float borda = min(min(bary.x, bary.y), bary.z);
+
+	float linha  = 1.0 - smoothstep(0.0, 0.035, borda);       // contorno fino e forte
+	float aura   = 1.0 - smoothstep(0.0, 0.18, borda);        // brilho em volta da borda
+	float ondas  = 0.5 + 0.5 * sin(borda * 60.0 - tempo * 3.0);// anéis indo para dentro
+	float miolo  = smoothstep(0.0, 0.33, borda);
+
+	vec3 corBorda = vec3(0.75, 0.55, 1.0);
+	vec3 corMiolo = vec3(0.25, 0.35, 0.9);
+
+	vec3 c = corBorda * (linha * 2.5 + aura * 0.6)
+	       + corMiolo * ondas * miolo * 0.35;
+
+	// quando abre, o miolo vai ficando branco
+	c = mix(c, vec3(1.0), abertura * miolo);
+	c += vec3(1.0) * abertura * 0.5;
+
+	out_Color = vec4(c * intensidade, 1.0);   // blending aditivo
+}

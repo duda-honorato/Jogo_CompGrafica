@@ -1,0 +1,16 @@
+#version 330 core
+
+in vec2 uv;
+out vec4 out_Color;
+
+uniform vec3  corBrilho;
+uniform float intensidade;
+
+void main(void){
+	float r2 = dot(uv, uv);                 // distância² até o centro
+	if(r2 > 1.0) discard;
+	float nucleo = exp(-r2 * 30.0);         // miolo branco e forte
+	float halo   = exp(-r2 * 4.0);          // auréola colorida
+	vec3 c = (corBrilho * halo + vec3(1.0) * nucleo) * intensidade;
+	out_Color = vec4(c, 1.0);               // blending aditivo: soma com o que já está na tela
+}

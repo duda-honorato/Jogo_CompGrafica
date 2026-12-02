@@ -1,0 +1,17 @@
+#version 330 core
+
+// Desenha retângulos direto na tela (coordenadas de -1 a 1), sem câmera.
+in vec3 position;
+in vec3 cor;
+in vec3 normal;
+in vec2 textuv;
+
+uniform vec2 centro;    // centro do retângulo na tela (-1..1)
+uniform vec2 tamanho;   // largura/altura (em unidades da tela, 2 = tela inteira)
+
+out vec2 uv;
+
+void main(void){
+	uv = textuv;
+	gl_Position = vec4(centro + position.xy * tamanho, 0.0, 1.0);
+}

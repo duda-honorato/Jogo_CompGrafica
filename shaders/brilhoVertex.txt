@@ -1,0 +1,24 @@
+#version 330 core
+
+// Billboard: um quadrado que sempre fica de frente para a câmera.
+in vec3 position;
+in vec3 cor;
+in vec3 normal;
+in vec2 textuv;
+
+uniform mat4 view;
+uniform mat4 projection;
+uniform vec3 centro;     // posição da orbe no mundo
+uniform float tamanho;
+
+out vec2 uv;
+
+void main(void){
+	// As linhas da parte 3x3 da view são os eixos da câmera no mundo
+	vec3 direitaCam = vec3(view[0][0], view[1][0], view[2][0]);
+	vec3 cimaCam    = vec3(view[0][1], view[1][1], view[2][1]);
+
+	vec3 p = centro + (direitaCam * position.x + cimaCam * position.y) * tamanho;
+	uv = position.xy * 2.0;                          // -1..1
+	gl_Position = projection * view * vec4(p, 1.0);
+}

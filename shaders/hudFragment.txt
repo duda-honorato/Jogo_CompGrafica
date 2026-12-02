@@ -1,0 +1,15 @@
+#version 330 core
+
+in vec2 uv;
+out vec4 out_Color;
+
+uniform sampler2D tex;
+uniform int   temTextura;
+uniform vec3  corHud;
+uniform float alpha;
+
+void main(void){
+	vec4 c = vec4(corHud, 1.0);
+	if(temTextura == 1) c *= texture(tex, uv);
+	out_Color = vec4(c.rgb, c.a * alpha);
+}
