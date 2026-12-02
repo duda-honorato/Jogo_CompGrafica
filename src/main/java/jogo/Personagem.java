@@ -22,6 +22,11 @@ public class Personagem {
 	public boolean controlavel = true;
 	public boolean morto = false;
 
+	// Tamanho do mapa: até onde pode andar a partir do centro (em metros).
+	// 0 = sem parede invisível (o chão vai "acompanhando" o personagem).
+	// Ex.: 95 -> não passa de -95..95 em X e em Z.
+	public static final float LIMITE_MAPA = 0;
+
 	float velocidadeAndar = 3.0f;   // unidades por segundo
 	float velocidadeGiro = 2.6f;    // radianos por segundo
 	boolean andando = false;
@@ -73,8 +78,11 @@ public class Personagem {
 		// A câmera continua usando 'angulo', por isso ela não gira junto.
 		float alvo = (passo < 0) ? angulo + (float) Math.PI : angulo;
 		viraSuave(alvo, dt);
-		x = Math.max(-95, Math.min(95, x));   // não sai do chão
-		z = Math.max(-95, Math.min(95, z));
+		// parede invisível (opcional): LIMITE_MAPA = 0 -> mundo sem fim
+		if (LIMITE_MAPA > 0) {
+			x = Math.max(-LIMITE_MAPA, Math.min(LIMITE_MAPA, x));
+			z = Math.max(-LIMITE_MAPA, Math.min(LIMITE_MAPA, z));
+		}
 	}
 
 	/** Gira o anguloVisual até 'alvo' pelo caminho mais curto (sem dar a volta inteira). */

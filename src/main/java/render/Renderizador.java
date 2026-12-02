@@ -11,6 +11,7 @@ import jogo.RastroDeLuz;
 import modelo.Malha;
 import shaders.Shader;
 import util.Mat4;
+import util.TextureLoader;
 
 /**
  * A ORDEM de desenho de cada frame:
@@ -27,6 +28,7 @@ public class Renderizador {
 	Iluminacao iluminacao = new Iluminacao();
 	Hud hud;
 	Ceu ceu;
+	int texturaGrama;
 
 	public Renderizador() {
 		shaderCena   = new Shader("./shaders/cenaVertex.txt",   "./shaders/cenaFragment.txt");
@@ -38,6 +40,7 @@ public class Renderizador {
 		triangulo = Malha.criaTriangulo();
 		hud = new Hud(quad);
 		ceu = new Ceu(quad);
+		texturaGrama = TextureLoader.loadTexture_from_image("./res/grama/grama.jpg", true); // true = repetir
 	}
 
 	public void desenha(Jogo jogo, Janela janela, float dt) {
@@ -70,14 +73,26 @@ public class Renderizador {
 		iluminacao.aplica(shaderCena, jogo);
 
 		// chão (sem animação: interp = 0)
-		shaderCena.setMat4("model", new Mat4());
+		// "Mapa infinito": o chão (1000 x 1000) é desenhado sempre centrado no
+		// personagem. Como a grama usa a posição do mundo, ela não escorrega;
+		// a borda fica sempre a 500 m, escondida pela névoa.
+		shaderCena.setMat4("model", Mat4.translacao(jogo.personagem.x, 0, jogo.personagem.z));
 		shaderCena.setFloat("interp", 0);
 		shaderCena.setInt("ehChao", 1);
-		shaderCena.setInt("temTextura", 0);
-		shaderCena.setFloat("uvEscala", 1);
-		if (jogo.mundoNovo()) shaderCena.setVec3("corBase", 0.36f, 0.62f, 0.30f);  // grama
-		else                  shaderCena.setVec3("corBase", 0.45f, 0.45f, 0.52f);  // pedra escura
+		if (jogo.mundoNovo()) {
+			// grama: 0.25 repetições por metro = 1 foto a cada 4 m
+			glActiveTexture(GL_TEXTURE0);
+			glBindTexture(GL_TEXTURE_2D, texturaGrama);
+			shaderCena.setInt("temTextura", 1);
+			shaderCena.setFloat("uvEscala", 0.25f);
+			shaderCena.setVec3("corBase", 1, 1, 1);
+		} else {
+			shaderCena.setInt("temTextura", 0);                         // pedra escura (sem textura)
+			shaderCena.setFloat("uvEscala", 1);
+			shaderCena.setVec3("corBase", 0.45f, 0.45f, 0.52f);
+		}
 		chao.desenha();
+		shaderCena.setFloat("uvEscala", 1);
 
 		// ogro (MD2 animado)
 		Personagem p = jogo.personagem;

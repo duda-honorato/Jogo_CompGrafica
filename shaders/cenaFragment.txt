@@ -68,8 +68,27 @@ void main(void){
 	vec3 corFinal;
 
 	if(ehChao == 1){
-		float r = ruido(posMundo.xz * 0.8) * 0.6 + ruido(posMundo.xz * 3.0) * 0.4;
-		vec3 base = corBase * (0.75 + 0.5 * r);
+		vec3 base;
+		if(temTextura == 1){
+			// GRAMA (mundo novo): a foto repetida pelo chão.
+			// A coordenada vem da posição no MUNDO (x, z), não do vértice: assim o
+			// chão pode andar junto com o personagem e a grama fica parada no lugar.
+			base = texture(tex, posMundo.xz * uvEscala).rgb;
+
+			// manchas grandes mais claras/escuras: disfarçam a repetição da foto
+			// (duas camadas de ruído, uma girada, para não formar linhas retas)
+			vec2 q = mat2(0.8, -0.6, 0.6, 0.8) * posMundo.xz;
+			float mancha = ruido(posMundo.xz * 0.045) * 0.6 + ruido(q * 0.11 + 17.0) * 0.4;
+			base *= 0.8 + 0.4 * mancha;
+
+			// combinar com o céu nublado: tira um pouco da cor (fica mais acinzentada) e escurece
+			float cinza = dot(base, vec3(0.299, 0.587, 0.114));
+			base = mix(vec3(cinza), base, 0.75) * 0.85;   // 0.75 = guarda 75% da cor original
+		} else {
+			// PEDRA (mundo escuro): cor + ruído
+			float r = ruido(posMundo.xz * 0.8) * 0.6 + ruido(posMundo.xz * 3.0) * 0.4;
+			base = corBase * (0.75 + 0.5 * r);
+		}
 		corFinal = base * luz;
 	} else {
 		// forma COMPLETA: textura do .mtl
